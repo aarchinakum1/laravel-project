@@ -1,37 +1,222 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', config('app.name'))</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <title>@yield('title', 'Travel Explorer')</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Custom CSS -->
     <style>
-        :root { --primary: #0d6efd; --dark: #0f172a; }
-        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #1f2937; background: #f8fafc; }
-        .navbar-brand { font-weight: 700; letter-spacing: .3px; }
-        .hero { background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%); color: #fff; padding: 90px 0; }
-        .hero h1 { font-size: 3rem; font-weight: 800; }
-        .card-package { transition: transform .2s, box-shadow .2s; border: none; border-radius: 14px; overflow: hidden; }
-        .card-package:hover { transform: translateY(-5px); box-shadow: 0 12px 30px rgba(15,23,42,.12); }
-        .badge-price { font-size: 1rem; }
-        .footer { background: var(--dark); color: #cbd5e1; padding: 40px 0 20px; margin-top: 60px; }
-        .footer a { color: #93c5fd; text-decoration: none; }
-        .section-title { font-weight: 800; color: var(--dark); }
-        .filter-box { background: #fff; border-radius: 14px; padding: 20px; box-shadow: 0 6px 20px rgba(15,23,42,.06); }
-        .table thead { background: #eef2ff; }
-        @media (max-width: 768px) { .hero h1 { font-size: 2.2rem; } }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8fafc;
+            color: #333;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #ffffff;
+            padding: 18px 0;
+        }
+
+        .navbar-brand {
+            font-size: 25px;
+            font-weight: bold;
+            color: #0d6efd !important;
+        }
+
+        .navbar .nav-link {
+            color: #333;
+            font-weight: 600;
+            margin-left: 15px;
+        }
+
+        .navbar .nav-link:hover {
+            color: #0d6efd;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(120deg, #075985, #0d6efd);
+            color: white;
+            padding: 100px 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        .hero p {
+            font-size: 19px;
+            margin-top: 15px;
+        }
+
+        /* Package Cards */
+        .package-card {
+            border: none;
+            border-radius: 14px;
+            overflow: hidden;
+            transition: 0.3s;
+            height: 100%;
+        }
+
+        .package-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+        }
+
+        .package-card .card-body {
+            padding: 25px;
+        }
+
+        .package-price {
+            color: #0d6efd;
+            font-size: 23px;
+            font-weight: bold;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background-color: #0d6efd;
+            border: none;
+            padding: 10px 22px;
+        }
+
+        .btn-primary:hover {
+            background-color: #084298;
+        }
+
+        /* Footer */
+        footer {
+            background: #172554;
+            color: white;
+            padding: 35px 0;
+            margin-top: 60px;
+        }
+
+        footer p {
+            color: #dbeafe;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero {
+                padding: 60px 20px;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .hero p {
+                font-size: 16px;
+            }
+        }
     </style>
+
     @stack('styles')
+
 </head>
+
 <body>
-    @include('partials.navbar')
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg shadow-sm">
+
+        <div class="container">
+
+            <a class="navbar-brand" href="{{ route('home') }}">
+                Travel Explorer
+            </a>
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainNavbar">
+
+                <span class="navbar-toggler-icon"></span>
+
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+
+                <ul class="navbar-nav ms-auto">
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('home') }}">
+                            Home
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('packages.index') }}">
+                            Packages
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('admin.login') }}">
+                            Admin Login
+                        </a>
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+    <!-- Main Content -->
     <main class="container py-4">
-        @include('partials.alerts')
+
         @yield('content')
+
     </main>
-    @include('partials.footer')
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Footer -->
+    <footer>
+
+        <div class="container text-center">
+
+            <h4 class="fw-bold">Travel Explorer</h4>
+
+            <p class="mt-3">
+                Explore the world and make beautiful memories.
+            </p>
+
+            <hr>
+
+            <small>
+                © {{ date('Y') }} Travel Explorer.
+                All Rights Reserved.
+            </small>
+
+        </div>
+
+    </footer>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>
+
     @stack('scripts')
+
 </body>
 </html>

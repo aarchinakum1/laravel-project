@@ -1,88 +1,452 @@
 @extends('layouts.admin')
 
-@section('title', 'Admin Dashboard - ' . config('app.name'))
-@section('heading', 'Package Dashboard')
+@section('title', 'Admin Dashboard')
+@section('heading', 'Admin Dashboard')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <a href="{{ route('admin.packages.create') }}" class="btn btn-primary">
-        <i class="bi bi-plus-lg"></i> Add Package
-    </a>
-    <span class="text-muted small">
-        Total packages:
-        <strong>
-            @if (method_exists($packages, 'total'))
-                {{ $packages->total() }}
-            @else
-                {{ $packages->count() }}
-            @endif
-        </strong>
-    </span>
-</div>
 
-<div class="card shadow-sm">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Destination</th>
-                    <th>Duration</th>
-                    <th>Dates / Season</th>
-                    <th>Price</th>
-                    <th>Seats</th>
-                    <th>Status</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($packages as $package)
-                    <tr>
-                        <td>#{{ $package->id }}</td>
-                        <td class="fw-semibold">{{ $package->destination }}</td>
-                        <td>{{ $package->duration_days }} days</td>
-                        <td>
-                            @if ($package->season)
-                                <span class="badge bg-light text-dark">{{ $package->season }}</span>
-                            @elseif ($package->travel_start_date)
-                                <small>{{ \Carbon\Carbon::parse($package->travel_start_date)->format('d M Y') }}</small>
-                            @else
-                                <span class="text-muted small">-</span>
-                            @endif
-                        </td>
-                        <td class="fw-bold text-primary">₹{{ number_format($package->price_per_person, 2) }}</td>
-                        <td>{{ $package->available_seats }}</td>
-                        <td>
-                            <span class="badge {{ $package->status === 'active' ? 'bg-success' : 'bg-secondary' }}">
-                                {{ ucfirst($package->status) }}
-                            </span>
-                        </td>
-                        <td class="text-end">
-                            <a href="{{ route('admin.packages.edit', $package->id) }}" class="btn btn-sm btn-outline-primary">
-                                <i class="bi bi-pencil"></i> Edit
-                            </a>
-                            <form method="POST" action="{{ route('admin.packages.destroy', $package->id) }}" class="d-inline delete-form">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger">
-                                    <i class="bi bi-trash"></i> Delete
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="8" class="text-center py-4 text-muted">
-                            No packages found. Click “Add Package” to create the first one.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+<div class="container-fluid">
+
+    <style>
+        .welcome-card {
+            background: linear-gradient(135deg, #0d6efd, #084298);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            border: none;
+            border-radius: 15px;
+            padding: 22px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+            height: 100%;
+            transition: 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            margin-bottom: 15px;
+        }
+
+        .section-card {
+            border: none;
+            border-radius: 15px;
+            padding: 22px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+        }
+
+        .action-card {
+            border: none;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            transition: 0.3s;
+            height: 100%;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .action-card a {
+            text-decoration: none;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            white-space: nowrap;
+        }
+
+        .table td {
+            vertical-align: middle;
+        }
+    </style>
+
+    <!-- Welcome Section -->
+    <div class="welcome-card">
+
+        <h2 class="fw-bold">
+            Welcome, {{ session('admin_name', 'Admin') }}!
+        </h2>
+
+        <p class="mb-2">
+            Here's what's happening with your Travel Explorer today.
+        </p>
+
+        <h6 class="mb-0">
+            <i class="bi bi-calendar3"></i>
+            {{ now()->format('d M Y') }}
+        </h6>
+
     </div>
+
+    <h4 class="fw-bold mb-4">Travel Management Dashboard</h4>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card bg-white">
+                <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+
+                <p class="text-muted mb-1">Total Customers</p>
+
+                <h3 class="fw-bold mb-0">
+                    {{ $totalCustomers ?? 0 }}
+                </h3>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card bg-white">
+                <div class="stat-icon bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-calendar-check-fill"></i>
+                </div>
+
+                <p class="text-muted mb-1">Total Bookings</p>
+
+                <h3 class="fw-bold mb-0">
+                    {{ $totalBookings ?? 0 }}
+                </h3>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card bg-white">
+                <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                    <i class="bi bi-box-seam-fill"></i>
+                </div>
+
+                <p class="text-muted mb-1">Total Packages</p>
+
+                <h3 class="fw-bold mb-0">
+                    {{ $totalPackages ?? 0 }}
+                </h3>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card bg-white">
+                <div class="stat-icon bg-info bg-opacity-10 text-info">
+                    <i class="bi bi-currency-rupee"></i>
+                </div>
+
+                <p class="text-muted mb-1">Total Revenue</p>
+
+                <h3 class="fw-bold mb-0">
+                    ₹{{ number_format($totalRevenue ?? 0, 2) }}
+                </h3>
+
+                <small class="text-muted">Confirmed bookings only</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Booking Overview -->
+    <div class="section-card bg-white">
+
+        <h5 class="fw-bold mb-4">
+            <i class="bi bi-bar-chart-fill text-primary"></i>
+            Booking Overview
+        </h5>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="p-3 rounded bg-success bg-opacity-10">
+                    <p class="text-muted mb-1">Confirmed Bookings</p>
+                    <h3 class="fw-bold text-success">
+                        {{ $confirmedBookings ?? 0 }}
+                    </h3>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="p-3 rounded bg-warning bg-opacity-10">
+                    <p class="text-muted mb-1">Pending Bookings</p>
+                    <h3 class="fw-bold text-warning">
+                        {{ $pendingBookings ?? 0 }}
+                    </h3>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="p-3 rounded bg-danger bg-opacity-10">
+                    <p class="text-muted mb-1">Cancelled Bookings</p>
+                    <h3 class="fw-bold text-danger">
+                        {{ $cancelledBookings ?? 0 }}
+                    </h3>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Booking Completion Rate -->
+    <div class="section-card bg-white">
+
+        <h5 class="fw-bold mb-3">
+            <i class="bi bi-graph-up-arrow text-primary"></i>
+            Booking Completion Rate
+        </h5>
+
+        <p class="text-muted">
+            Confirmed bookings compared to all bookings
+        </p>
+
+        @php
+            $completionRate = ($totalBookings ?? 0) > 0
+                ? round((($confirmedBookings ?? 0) / $totalBookings) * 100)
+                : 0;
+        @endphp
+
+        <h3 class="fw-bold text-success">
+            {{ $completionRate }}%
+        </h3>
+
+        <div class="progress" style="height: 12px;">
+            <div class="progress-bar bg-success"
+                 role="progressbar"
+                 style="width: {{ $completionRate }}%;"
+                 aria-valuenow="{{ $completionRate }}"
+                 aria-valuemin="0"
+                 aria-valuemax="100">
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="mb-4">
+
+        <h5 class="fw-bold mb-4">Quick Actions</h5>
+
+        <div class="row g-4">
+
+            <div class="col-md-6 col-lg">
+                <div class="action-card bg-white">
+                    <div class="text-primary fs-2 mb-3">
+                        <i class="bi bi-plus-circle-fill"></i>
+                    </div>
+
+                    <a href="{{ route('admin.packages.create') }}"
+                       class="text-dark fw-bold">
+                        Add Package
+                    </a>
+
+                    <p class="text-muted small mb-0 mt-2">
+                        Create a new package
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg">
+                <div class="action-card bg-white">
+                    <div class="text-success fs-2 mb-3">
+                        <i class="bi bi-calendar-check-fill"></i>
+                    </div>
+
+                    <a href="{{ route('admin.bookings.index') }}"
+                       class="text-dark fw-bold">
+                        Manage Bookings
+                    </a>
+
+                    <p class="text-muted small mb-0 mt-2">
+                        View customer bookings
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg">
+                <div class="action-card bg-white">
+                    <div class="text-info fs-2 mb-3">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+
+                    <a href="{{ route('admin.customers.index') }}"
+                       class="text-dark fw-bold">
+                        Manage Customers
+                    </a>
+
+                    <p class="text-muted small mb-0 mt-2">
+                        View all customers
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg">
+                <div class="action-card bg-white">
+                    <div class="text-warning fs-2 mb-3">
+                        <i class="bi bi-file-earmark-bar-graph-fill"></i>
+                    </div>
+
+                    <a href="{{ route('admin.reports.index') }}"
+                       class="text-dark fw-bold">
+                        View Reports
+                    </a>
+
+                    <p class="text-muted small mb-0 mt-2">
+                        Reports and analytics
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg">
+                <div class="action-card bg-white">
+                    <div class="text-danger fs-2 mb-3">
+                        <i class="bi bi-person-circle"></i>
+                    </div>
+
+                    <a href="{{ route('admin.profile.edit') }}"
+                       class="text-dark fw-bold">
+                        My Profile
+                    </a>
+
+                    <p class="text-muted small mb-0 mt-2">
+                        Update admin details
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="section-card bg-white">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+
+            <div>
+                <h5 class="fw-bold mb-1">Recent Bookings</h5>
+                <p class="text-muted small mb-0">
+                    Latest five customer bookings
+                </p>
+            </div>
+
+            <a href="{{ route('admin.bookings.index') }}"
+               class="btn btn-primary btn-sm">
+                View All
+            </a>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Customer</th>
+                        <th>Destination</th>
+                        <th>Travel Date</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @forelse($recentBookings ?? [] as $booking)
+
+                        <tr>
+
+                            <td class="fw-bold">
+                                #{{ $booking->id }}
+                            </td>
+
+                            <td>
+                                <strong>
+                                    {{ $booking->user->name ?? 'N/A' }}
+                                </strong>
+                                <br>
+                                <small class="text-muted">
+                                    {{ $booking->user->email ?? 'N/A' }}
+                                </small>
+                            </td>
+
+                            <td>
+                                {{ $booking->travelPackage->destination ?? 'N/A' }}
+                            </td>
+
+                            <td>
+                                {{ $booking->travel_date
+                                    ? \Carbon\Carbon::parse($booking->travel_date)->format('d M Y')
+                                    : 'N/A' }}
+                            </td>
+
+                            <td class="fw-bold">
+                                ₹{{ number_format($booking->total_amount, 2) }}
+                            </td>
+
+                            <td>
+
+                                @if($booking->status == 'confirmed')
+
+                                    <span class="badge bg-success">
+                                        Confirmed
+                                    </span>
+
+                                @elseif($booking->status == 'pending')
+
+                                    <span class="badge bg-warning text-dark">
+                                        Pending
+                                    </span>
+
+                                @elseif($booking->status == 'cancelled')
+
+                                    <span class="badge bg-danger">
+                                        Cancelled
+                                    </span>
+
+                                @else
+
+                                    <span class="badge bg-secondary">
+                                        {{ ucfirst($booking->status) }}
+                                    </span>
+
+                                @endif
+
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                No bookings found.
+                            </td>
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
 </div>
 
-@if (method_exists($packages, 'links'))
-    <div class="mt-3">{{ $packages->links('pagination::bootstrap-5') }}</div>
-@endif
 @endsection
